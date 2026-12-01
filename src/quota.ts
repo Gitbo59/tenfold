@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { TopTen } from "./ai";
+import { normalize } from "./match";
 import type { Env } from "./types";
 import { num } from "./util";
 
@@ -7,6 +8,7 @@ const CACHE_MAX_ROWS = 1500;
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const REPORTS_MAX_ROWS = 1000;
 const REPORTS_PER_IP_PER_DAY = 20;
+const TOPIC_SUGGESTIONS_MAX_ROWS = 500;
 
 export interface ReportInput {
   listKey: string;
@@ -37,6 +39,7 @@ export class Quota extends DurableObject<Env> {
     sql.exec(
       "CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, list_key TEXT NOT NULL, topic TEXT, difficulty TEXT, kind TEXT NOT NULL, rank INTEGER, answer TEXT, ip TEXT)",
     );
+    sql.exec("CREATE TABLE IF NOT EXISTS topic_suggestions (key TEXT PRIMARY KEY, title TEXT NOT NULL, created INTEGER NOT NULL)");
   }
 
   // ---------------------------------------------------------------- counters
@@ -133,6 +136,30 @@ export class Quota extends DurableObject<Env> {
     if (count > CACHE_MAX_ROWS) {
       sql.exec("DELETE FROM cache WHERE key IN (SELECT key FROM cache ORDER BY plays ASC, created ASC LIMIT ?)", count - CACHE_MAX_ROWS);
     }
+  }
+
+  async recordTopicSuggestion(rawTitle: string): Promise<void> {
+    const title = rawTitle.replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const key = normalize(title);
+    if (key.length < 3) return;
+    const sql = this.ctx.storage.sql;
+    sql.exec(
+      "INSERT INTO topic_suggestions (key, title, created) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET title = excluded.title, created = excluded.created",
+      key,
+      title,
+      Date.now(),
+    );
+    sql.exec(
+      "DELETE FROM topic_suggestions WHERE key IN (SELECT key FROM topic_suggestions ORDER BY created DESC LIMIT -1 OFFSET ?)",
+      TOPIC_SUGGESTIONS_MAX_ROWS,
+    );
+  }
+
+  async topicSuggestions(limit = 100): Promise<string[]> {
+    return this.ctx.storage.sql
+      .exec("SELECT title FROM topic_suggestions ORDER BY created DESC LIMIT ?", Math.max(1, Math.min(200, limit)))
+      .toArray()
+      .map((row) => String(row.title));
   }
 
   // ---------------------------------------------------------------- reports

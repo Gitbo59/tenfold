@@ -322,7 +322,7 @@ export class Arena extends DurableObject<Env> {
     for (const offset of offsets) {
       const stamp = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - offset));
       const date = isoDay(stamp.getTime());
-      if (offset > 0 && stamp.getTime() >= monthStart) {
+      if (stamp.getTime() >= monthStart) {
         this.q("INSERT OR IGNORE INTO daily_lists (date, topic, difficulty, payload, status, created) VALUES (?, 'Preview daily challenge', 'easy', ?, 'ok', ?)", date, dailyList, now);
       }
       if (offset === 0) {
@@ -440,6 +440,18 @@ export class Arena extends DurableObject<Env> {
     return { topic: String(r[0].topic), difficulty: String(r[0].difficulty), list: JSON.parse(String(r[0].payload)), status: String(r[0].status) };
   }
 
+  async topicSuggestions(limit = 100): Promise<string[]> {
+    return this.q(
+      "SELECT topic, payload FROM daily_lists WHERE status = 'ok' AND topic != 'Preview daily challenge' ORDER BY date DESC LIMIT ?",
+      Math.max(1, Math.min(200, limit)),
+    ).flatMap((row) => {
+      const titles = [String(row.topic)];
+      const list = JSON.parse(String(row.payload)) as TopTen;
+      if (list.title && list.title !== titles[0]) titles.push(list.title);
+      return titles;
+    });
+  }
+
   /** Scheduled work (daily lists, the ranked pool) draws on its own small reserve of AI requests. */
   private systemHooks() {
     const quota = this.env.QUOTA.get(this.env.QUOTA.idFromName("global"));
@@ -450,7 +462,9 @@ export class Arena extends DurableObject<Env> {
   }
 
   private async generate(date: string): Promise<TopTen> {
-    const topic = dailyTopic(date);
+    const usedTopics = this.q("SELECT topic FROM daily_lists WHERE date < ?", date).map((row) => String(row.topic));
+    const topic = dailyTopic(date, usedTopics);
+    if (!topic) throw new AiError("The daily topic catalog is exhausted. Add new topics before generating another challenge.");
     const difficulty: Difficulty = this.env.DAILY_DIFFICULTY === "hard" ? "hard" : "easy";
     const list = await generateTopTen(this.env, topic, difficulty, this.systemHooks());
     this.q("INSERT OR IGNORE INTO daily_lists (date, topic, difficulty, payload, status, created) VALUES (?, ?, ?, ?, 'ok', ?)", date, topic, difficulty, JSON.stringify(list), Date.now());

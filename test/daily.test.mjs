@@ -58,7 +58,8 @@ cb1.searchParams.set("state", "forged");
 const forged = await bad.req(cb1.toString());
 ok(/autherror=state/.test(forged.headers.get("location")) && !(forged.headers.getSetCookie() ?? []).some((c) => /^tf_session=[^;]+/.test(c)), "a forged state is rejected and no session is created");
 const tamper = new Browser(); const s2 = await tamper.req("/api/auth/mock/start"); const a2 = await tamper.req(s2.headers.get("location") + "&as=mallory");
-tamper.jar.set("tf_oauth", tamper.jar.get("tf_oauth").replace(/.$/, (c) => (c === "A" ? "B" : "A")));
+const [oauthBody, oauthSignature] = tamper.jar.get("tf_oauth").split(".");
+tamper.jar.set("tf_oauth", `${oauthBody}.${oauthSignature[0] === "A" ? "B" : "A"}${oauthSignature.slice(1)}`);
 ok(/autherror=state/.test((await tamper.req(a2.headers.get("location"))).headers.get("location")), "a tampered cookie signature is rejected");
 ok(/autherror=state/.test((await new Browser().req(a2.headers.get("location"))).headers.get("location")), "a callback with no cookie is rejected");
 ok((await new Browser().req("/api/auth/nope/start")).status === 404, "unknown providers 404");
@@ -85,6 +86,8 @@ const c1 = await aiCalls(); await bob.post("/api/daily/start");
 ok((await aiCalls()) === c1, "the next player reuses the same list (no new AI request)");
 const adm = await (await fetch(BASE + "/api/admin/daily?date=" + today, { headers: ADMIN })).json();
 ok(adm.exists && adm.attempts === 2 && adm.list.answers.length === 10, "owner can inspect today's list and attempt count");
+const topicSuggestions = await anon.json("/api/topic-suggestions");
+ok(topicSuggestions.topics.includes(adm.topic), "daily challenge categories are available as topic suggestions");
 
 console.log("playing and scoring");
 const g1 = await alice.guess("alpha");

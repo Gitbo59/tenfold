@@ -76,6 +76,8 @@ ok(A.toasts.some((t) => t.kind === "error" && /HTTPS/.test(t.msg)) && aiAfterImp
 A.send({ t: "start", topic: "NATO alphabet" });
 await A.until((s) => s.phase === "playing");
 ok(A.state.listDifficulty === null, "a typed AI topic does not carry a suggested-list difficulty");
+const generatedSuggestions = await (await fetch(`${BASE}/api/topic-suggestions`)).json();
+ok(generatedSuggestions.topics.includes("NATO alphabet, first ten"), "a player-generated list title is available as a topic suggestion");
 ok(A.state.answers.length === 10 && A.state.answers.every((a) => a.answer === undefined), "answers are hidden from clients while playing");
 ok(!JSON.stringify(A.state).includes("Charlie"), "no answer text leaks in state payload");
 ok(A.state.deadline && A.state.turnMs === 6000, "turn clock running (6s)");
@@ -163,6 +165,19 @@ const D = new Client(code, dropped.name); D.pid = dropped.pid; await D.ready;
 D.send({ t: "join", pid: dropped.pid, name: dropped.name });
 await stay.until((s) => s.deadline === null && s.players.find((p) => p.id === dropped.pid).connected);
 ok(true, "reconnecting with the same id resumes the seat and clears the grace clock");
+
+console.log("player-created list suggestions");
+const manualCode = await (await fetch(`${BASE}/api/rooms`, { method: "POST" })).json().then((r) => r.code);
+const M = new Client(manualCode, "Maker"); await M.ready;
+M.send({
+  t: "start",
+  playMode: "presented",
+  manual: { title: "Community-created quiz", answers: ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"] },
+});
+await M.until((s) => s.phase === "playing");
+const allSuggestions = await (await fetch(`${BASE}/api/topic-suggestions`)).json();
+ok(allSuggestions.topics.includes("Community-created quiz"), "a manually-created list title is saved for future suggestions");
+M.ws.close();
 
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nALL CHECKS PASSED");
 process.exit(failures ? 1 : 0);

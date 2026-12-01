@@ -661,6 +661,15 @@ export class Room extends DurableObject<Env> {
       }
       if (this.s.phase !== "generating") return;
 
+      if (!classic) {
+        try {
+          await this.quota().recordTopicSuggestion(list.title);
+        } catch (err) {
+          console.error("topic suggestion save failed:", err);
+          this.toastAll("The game started, but this list couldn't be added to topic suggestions.", "error");
+        }
+      }
+
       this.s.topic = list.title;
       this.s.basis = list.basis;
       this.s.source = list.source ?? "";

@@ -2,6 +2,7 @@ import { Arena } from "./arena";
 import { SESSION_COOKIE, cookie, finishRedirect, finishSignIn, linkRedirect, parseCookies, providers, startSignIn } from "./auth";
 import { Quota } from "./quota";
 import { Room } from "./room";
+import { normalize } from "./match";
 import type { Env } from "./types";
 import { makeCode } from "./util";
 
@@ -27,6 +28,7 @@ interface ArenaApi {
   leaderboard(token: string | null, scope: string): Promise<any>;
   yesterday(token: string | null): Promise<any>;
   adminDaily(date: string): Promise<any>;
+  topicSuggestions(limit?: number): Promise<string[]>;
   adminSetDaily(date: string, list: unknown, force: boolean): Promise<any>;
   adminVoidDay(date: string, voided: boolean): Promise<any>;
   adminAttempts(date: string): Promise<any>;
@@ -196,6 +198,21 @@ async function competitive(request: Request, env: Env, url: URL): Promise<Respon
     const h = new Headers({ "content-type": "application/json" });
     h.append("Set-Cookie", cookie(url, SESSION_COOKIE, "", 0));
     return new Response(JSON.stringify(res), { status: res.ok ? 200 : (res.status ?? 400), headers: h });
+  }
+
+  if (path === "/api/topic-suggestions" && request.method === "GET") {
+    const [playerTopics, dailyTopics] = await Promise.all([
+      quotaStub(env).topicSuggestions(100),
+      arena.topicSuggestions(100),
+    ]);
+    const seen = new Set<string>();
+    const topics = [...playerTopics, ...dailyTopics].filter((title) => {
+      const key = normalize(title);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return json({ topics });
   }
 
   // ---- daily challenge

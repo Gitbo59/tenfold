@@ -45,6 +45,7 @@ run "Answer matching (typos, partial names, hedging)" npx tsx test/match.test.mt
 run "Importing ranked lists from public webpages" npx tsx test/list-import.test.mts
 run "Fair-play rules" npx tsx test/anticheat.test.mts
 run "Rating maths (Elo)" npx tsx test/elo.test.mts
+run "Daily topic rotation" npx tsx test/daily-topics.test.mts
 run "AI module (Workers AI path, providers, parsing)" npx tsx test/ai.test.mts
 
 echo; [ "$FAILED" = 0 ] && echo "ALL SUITES PASSED" || echo "SOME SUITES FAILED"

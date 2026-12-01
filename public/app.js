@@ -36,6 +36,7 @@
   let suggestionDifficulty = "easy";
   let selectedSuggestionDifficulty = null;
   let surpriseClassics = [];
+  let communityTopics = [];
   let customListMode = false;
   let playMode = "automatic";
   let assignedPlayerIds = new Set();
@@ -43,7 +44,16 @@
   let localScorePlayers = [];
   let scoreSetupOpen = false;
   const pool = () => (suggestionDifficulty === "hard" ? HARD_TOPICS : EASY_TOPICS);
-  const pick = (n) => [...pool()].sort(() => Math.random() - 0.5).slice(0, n);
+  const topicChoices = () => {
+    const seen = new Set();
+    return [...pool(), ...communityTopics].filter((title) => {
+      const key = title.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const pick = (n) => [...topicChoices()].sort(() => Math.random() - 0.5).slice(0, n);
 
   // ------------------------------------------------------------------ state
   // In friends rooms this is a random per-tab id. In a ranked match the server tells us our account id.
@@ -334,6 +344,21 @@
 
   function renderChips() {
     $("#topic-chips").innerHTML = pick(4).map((t) => `<button class="chip" type="button">${esc(t)}</button>`).join("");
+  }
+
+  async function loadTopicSuggestions() {
+    try {
+      const response = await fetch("/api/topic-suggestions", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data.topics) || data.topics.some((title) => typeof title !== "string")) {
+        throw new Error("Invalid topic suggestion response");
+      }
+      communityTopics = data.topics;
+      renderChips();
+    } catch (error) {
+      console.error("Could not load topic suggestions:", error);
+    }
   }
 
   function renderCustomAnswerFields() {
@@ -810,7 +835,7 @@
   });
   $("#btn-surprise").addEventListener("click", () => {
     const choices = [
-      ...pool().map((title) => ({ title })),
+      ...topicChoices().map((title) => ({ title })),
       ...surpriseClassics.map((classic) => ({ title: classic.title, classic: classic.id })),
     ];
     const choice = choices[Math.floor(Math.random() * choices.length)];
@@ -1078,6 +1103,7 @@
   // ------------------------------------------------------------------ boot
   buildSample();
   renderChips();
+  void loadTopicSuggestions();
   renderCustomAnswerFields();
   $("#name").value = localStorage.getItem("tf_name") || "";
   const linked = new URLSearchParams(location.search).get("room");
