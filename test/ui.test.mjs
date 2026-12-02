@@ -49,7 +49,7 @@ const timerHead = timerRow.querySelector(".setting-timer-head");
 const timerRange = timerRow.querySelector(".range-wrap");
 const timerStyle = w.getComputedStyle(timerRow);
 const rangeStyle = w.getComputedStyle(timerRange);
-ok(timerHead.contains($("#timer-on")) && timerHead.contains(timerRow.querySelector(".setting-text")) && timerRow.children[1] === timerRange && timerRange.contains($("#timer-sec")) && timerRange.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn" && timerStyle.alignItems === "stretch" && rangeStyle.width === "100%" && w.getComputedStyle($("#timer-sec")).width === "100%", "timer toggle stays beside its description and slider spans the full setting width below");
+ok(timerHead.contains($("#timer-on")) && timerHead.contains(timerRow.querySelector(".setting-text")) && timerRow.children[1] === timerRange && timerRange.contains($("#timer-sec")) && timerRange.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn" && timerStyle.alignItems === "stretch" && timerStyle.gridTemplateColumns === "minmax(0, 1fr)" && rangeStyle.width === "100%" && w.getComputedStyle($("#timer-sec")).width === "100%", "timer toggle stays beside its description and slider spans the full setting width below");
 
 const bobPid = "pid-bob-12345678"; let bob = null, bobState = null;
 const bobWs = new WebSocket(`ws://localhost:8787/ws/${code}`, { headers: { Origin: BASE } });

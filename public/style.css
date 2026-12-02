@@ -269,7 +269,7 @@ input:disabled { opacity: 0.6; }
 .switch:checked::after { transform: translateX(24px); background: var(--stage-deep); }
 .switch:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.setting-timer { display: grid; align-items: stretch; gap: 12px; }
+.setting-timer { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 12px; }
 .setting-timer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .setting-timer[data-off="true"] .range-wrap { opacity: 0.4; }
 .range-wrap { display: grid; gap: 4px; justify-items: end; width: 100%; }
