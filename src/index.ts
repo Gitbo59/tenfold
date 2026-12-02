@@ -284,7 +284,7 @@ async function competitive(request: Request, env: Env, url: URL): Promise<Respon
 }
 
 export default {
-  /** Runs once a day (see "triggers" in wrangler.jsonc): builds the next few daily lists ahead of time. */
+  /** Runs at 00:00 UTC (see "triggers" in wrangler.jsonc): builds today's daily list. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(arenaStub(env).maintenance());
   },

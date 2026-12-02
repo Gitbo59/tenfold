@@ -100,7 +100,7 @@ Clicking your picture or name on the hub opens **your profile** (`#/me`), and cl
 
 The **Daily challenge** is solo and ranked. It's reached from the Ranked hub:
 
-- One list a day, the same for everyone, starting at 00:00 UTC. The list is built ahead of time (a scheduled job at 03:15 UTC makes sure the next three days exist) so you can review it before anyone plays.
+- One list a day, the same for everyone, starting at 00:00 UTC. A scheduled job generates that day's list at midnight; it does not pre-generate future lists or use past daily-list history to choose the topic. The generated list is stored so everyone gets the same challenge.
 - Sign-in required, one attempt a day, three lives, 30 seconds per answer. The clock runs on the server and keeps running if you close the page.
 - Score = (11 minus rank) x (1 + time bonus) x 10, so the top answer is worth 100 to 200 points and the 10th is worth 10 to 20. Ties go to the lower total time.
 - Daily and monthly leaderboards (on the Ranked hub and on the challenge page), and a "Yesterday's answers" tab. Today's missed answers are never shown until the day ends, so nobody can pass them on.

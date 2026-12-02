@@ -462,9 +462,7 @@ export class Arena extends DurableObject<Env> {
   }
 
   private async generate(date: string): Promise<TopTen> {
-    const usedTopics = this.q("SELECT topic FROM daily_lists WHERE date < ?", date).map((row) => String(row.topic));
-    const topic = dailyTopic(date, usedTopics);
-    if (!topic) throw new AiError("The daily topic catalog is exhausted. Add new topics before generating another challenge.");
+    const topic = dailyTopic(date);
     const difficulty: Difficulty = this.env.DAILY_DIFFICULTY === "hard" ? "hard" : "easy";
     const list = await generateTopTen(this.env, topic, difficulty, this.systemHooks());
     this.q("INSERT OR IGNORE INTO daily_lists (date, topic, difficulty, payload, status, created) VALUES (?, ?, ?, ?, 'ok', ?)", date, topic, difficulty, JSON.stringify(list), Date.now());
@@ -488,10 +486,10 @@ export class Arena extends DurableObject<Env> {
     }
   }
 
-  /** Scheduled job: keep the next few days ready so there's time to review them. */
+  /** Scheduled job: generate only today's list at UTC midnight. */
   async maintenance(): Promise<void> {
     const start = Date.now();
-    for (let i = 0; i < 3; i++) await this.ensureList(isoDay(start + i * 86_400_000));
+    await this.ensureList(isoDay(start));
     this.q("DELETE FROM sessions WHERE expires < ?", start);
     this.q("DELETE FROM tombstones WHERE date < ?", isoDay(start));
     this.q("DELETE FROM ranked_invites WHERE expires < ?", start - 30 * 86_400_000);

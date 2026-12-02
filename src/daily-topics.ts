@@ -1,5 +1,3 @@
-import { normalize } from "./match";
-
 /** Topics the daily challenge cycles through. Every one has a stable, checkable ranking. */
 export const DAILY_TOPICS = [
   "Largest countries by area", "Most populous countries", "Highest mountains in the world", "Largest islands in the world",
@@ -19,11 +17,8 @@ export const DAILY_TOPICS = [
   "Most popular tourist cities in the world", "Largest rainforests in the world", "Highest waterfalls in the world",
 ];
 
-/** Picks a topic not used on an earlier day. Returns null when the catalog is exhausted. */
-export function dailyTopic(date: string, usedTopics: string[] = []): string | null {
+/** Picks today's topic without consulting previously stored daily lists. */
+export function dailyTopic(date: string): string {
   const days = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
-  const used = new Set(usedTopics.map(normalize));
-  const available = DAILY_TOPICS.filter((topic) => !used.has(normalize(topic)));
-  if (!available.length) return null;
-  return available[((days % available.length) + available.length) % available.length];
+  return DAILY_TOPICS[((days % DAILY_TOPICS.length) + DAILY_TOPICS.length) % DAILY_TOPICS.length];
 }

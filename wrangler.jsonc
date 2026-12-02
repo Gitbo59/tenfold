@@ -26,8 +26,8 @@
     { "tag": "v3", "new_sqlite_classes": ["Arena"] }
   ],
 
-  // Builds the next few daily lists once a day (03:15 UTC) so you have time to review them.
-  "triggers": { "crons": ["15 3 * * *"] },
+  // Generates today's daily list at the start of the UTC day.
+  "triggers": { "crons": ["0 0 * * *"] },
 
   "vars": {
     // Free by default. "anthropic" and "openai" (any OpenAI-compatible API) are optional and may cost money.

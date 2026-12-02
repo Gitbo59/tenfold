@@ -5,7 +5,7 @@ const dev = process.argv.includes("--dev"); // a config for previewing by hand: 
 const preview = process.argv.includes("--preview");
 let s = fs.readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
 s = s.replace(/\n\s*\/\/ Workers AI:[^\n]*\n\s*"ai": \{ "binding": "AI" \},\n/, "\n");
-s = s.replace(/\n\s*\/\/ Builds the next few daily lists[^\n]*\n\s*"triggers": \{ "crons": \[[^\]]*\] \},\n/, "\n");
+s = s.replace(/\n\s*\/\/ Generates today's daily list[^\n]*\n\s*"triggers": \{ "crons": \[[^\]]*\] \},\n/, "\n");
 const set = (name, value) => { const re = new RegExp(`"${name}":\\s*("[^"]*"|[0-9.]+)`); if (!re.test(s)) throw new Error("missing var " + name); s = s.replace(re, `"${name}": ${JSON.stringify(value)}`); };
 set("AI_PROVIDER", "openai"); set("AI_MODEL", "mock-model");
 if (dev) {
