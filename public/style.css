@@ -481,6 +481,45 @@ input:disabled { opacity: 0.6; }
 .doc ul { margin: 8px 0 8px 1.2em; list-style: disc; display: grid; gap: 4px; }
 .doc a { color: var(--bulb); }
 .doc .draft { background: rgba(255, 191, 47, 0.14); border-left: 4px solid var(--bulb); padding: 10px 14px; border-radius: 4px; }
+.faq-doc { max-width: 78ch; }
+.faq-intro { font-size: 1.1rem; }
+.faq-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 8px;
+}
+.faq-jump a {
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: var(--panel);
+  color: var(--chalk) !important;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.faq-section { scroll-margin-top: 24px; }
+.faq-section details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.faq-section details:last-child { border-bottom: 1px solid var(--line); }
+.faq-section summary {
+  cursor: pointer;
+  color: var(--chalk);
+  font: 700 1.05rem/1.35 var(--display);
+  font-stretch: 85%;
+}
+.faq-section details p {
+  margin-top: 10px;
+  padding-right: 18px;
+}
+.faq-contact {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
 
 /* ---------- ranked ---------- */
 .rating-head { display: flex; align-items: baseline; gap: 14px; }

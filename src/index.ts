@@ -416,6 +416,20 @@ export default {
     const url = new URL(request.url);
 
     const appPath = url.pathname.replace(/\/+$/, "") || "/";
+    if (appPath === "/faq") {
+      if (appPath !== url.pathname) return Response.redirect(`${url.origin}${appPath}${url.search}`, 308);
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+      }
+      const page = await env.ASSETS.fetch(new Request(new URL("/faq.html", request.url)));
+      if (!page.ok) return page;
+      const headers = new Headers(page.headers);
+      headers.set("content-type", "text/html; charset=utf-8");
+      headers.set("cache-control", "public, max-age=3600");
+      headers.delete("content-length");
+      headers.delete("etag");
+      return new Response(request.method === "HEAD" ? null : await page.text(), { status: page.status, headers });
+    }
     if (appPath === "/daily" || appPath === "/ranked") {
       if (appPath !== url.pathname) return Response.redirect(`${url.origin}${appPath}${url.search}`, 308);
       return seoAppPage(request, env, appPath === "/daily" ? "daily" : "ranked");
