@@ -43,8 +43,10 @@ ok($("#topic-help").textContent.includes("imports its ranked list") && $("#prefe
 ok(await until(() => /daily usage limits/.test($("#budget-note").textContent)), "host sees the daily usage note: " + $("#budget-note").textContent.slice(0, 100));
 ok($$(".seg").length === 2 && $(".seg[data-diff=easy]").getAttribute("aria-checked") === "true", "difficulty defaults to Easy");
 ok($("#hints-val").textContent === "3", "hints default to 3");
-const timerControls = $("#timer-on").closest(".setting-timer-controls");
-ok(timerControls?.contains($("#timer-sec")) && timerControls.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn", "timer switch, slider, and seconds value share the right-side setting controls without a visible slider label");
+const timerRow = $("#range-row");
+const timerHead = timerRow.querySelector(".setting-timer-head");
+const timerRange = timerRow.querySelector(".range-wrap");
+ok(timerHead.contains($("#timer-on")) && timerHead.contains(timerRow.querySelector(".setting-text")) && timerRow.children[1] === timerRange && timerRange.contains($("#timer-sec")) && timerRange.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn", "timer switch stays beside its description while the full-width slider and seconds value sit below");
 
 const bobPid = "pid-bob-12345678"; let bob = null, bobState = null;
 const bobWs = new WebSocket(`ws://localhost:8787/ws/${code}`, { headers: { Origin: BASE } });

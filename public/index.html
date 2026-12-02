@@ -397,16 +397,16 @@
           </div>
 
           <div class="setting setting-timer" id="range-row">
-            <div class="setting-text">
-              <label class="setting-name" for="timer-on">Time limit</label>
-              <span class="hint">Run out of time and you lose a life.</span>
-            </div>
-            <div class="setting-timer-controls">
-              <input id="timer-on" class="switch" type="checkbox" role="switch">
-              <div class="range-wrap">
-                <input id="timer-sec" type="range" min="5" max="120" step="5" value="20" aria-label="Time per turn">
-                <output id="timer-val" class="range-val">20 seconds</output>
+            <div class="setting-timer-head">
+              <div class="setting-text">
+                <label class="setting-name" for="timer-on">Time limit</label>
+                <span class="hint">Run out of time and you lose a life.</span>
               </div>
+              <input id="timer-on" class="switch" type="checkbox" role="switch">
+            </div>
+            <div class="range-wrap">
+              <input id="timer-sec" type="range" min="5" max="120" step="5" value="20" aria-label="Time per turn">
+              <output id="timer-val" class="range-val">20 seconds</output>
             </div>
           </div>
 
