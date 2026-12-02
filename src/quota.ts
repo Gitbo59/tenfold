@@ -155,9 +155,9 @@ export class Quota extends DurableObject<Env> {
     );
   }
 
-  async topicSuggestions(limit = 100): Promise<string[]> {
+  async topicSuggestions(limit = TOPIC_SUGGESTIONS_MAX_ROWS): Promise<string[]> {
     return this.ctx.storage.sql
-      .exec("SELECT title FROM topic_suggestions ORDER BY created DESC LIMIT ?", Math.max(1, Math.min(200, limit)))
+      .exec("SELECT title FROM topic_suggestions ORDER BY created DESC LIMIT ?", Math.max(1, Math.min(TOPIC_SUGGESTIONS_MAX_ROWS, limit)))
       .toArray()
       .map((row) => String(row.title));
   }

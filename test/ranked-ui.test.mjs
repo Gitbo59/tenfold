@@ -24,7 +24,7 @@ class Browser {
 
 async function page(hash, browser) {
   const vc = new VirtualConsole(); vc.on("jsdomError", (e) => errors.push(e.message)); vc.on("error", (e) => errors.push(String(e)));
-  const dom = new JSDOM(html, { url: BASE + "/" + hash, runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
+  const dom = new JSDOM(html, { url: BASE + (hash.startsWith("/") ? hash : "/" + hash), runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
   const w = dom.window; const sent = [];
   w.HTMLMediaElement.prototype.play = () => Promise.resolve();
   w.fetch = (u, o = {}) => { const headers = { ...(o.headers || {}) }; if (browser) headers.cookie = browser.cookie(); if (o.method === "POST") headers.Origin = BASE; return fetch(new URL(u, BASE), { ...o, headers, redirect: "manual" }); };
@@ -42,7 +42,7 @@ async function page(hash, browser) {
 
 console.log("signed out: Ranked needs a login");
 {
-  const h = await page("#/ranked", null);
+  const h = await page("/ranked", null);
   ok(await h.until(() => !h.$("#ranked-signin").hidden), "visitors see only the sign-in panel");
   ok(h.$("#ranked-hub").hidden && h.$("#ranked-ladder, #rk-ladder-body") && h.$("#ranked-hub").hidden, "no hub, ladder or leaderboard until you're signed in");
   ok(h.$("#ranked-providers a").getAttribute("href") === "/api/auth/mock/start?next=ranked", "signing in from here returns you to Ranked");
@@ -51,11 +51,11 @@ console.log("signed out: Ranked needs a login");
 
 console.log("sign-in returns you to the right page");
 const me = new Browser(); const cb = await me.signIn("rui-me", "ranked");
-ok(cb.headers.get("location") === "/#/ranked", "sign-in started from Ranked returns to /#/ranked");
-ok((await new Browser().signIn("rui-x")).headers.get("location") === "/#/daily", "(the daily page's own sign-in still returns to the daily page)");
+ok(cb.headers.get("location") === "/ranked", "sign-in started from Ranked returns to /ranked");
+ok((await new Browser().signIn("rui-x")).headers.get("location") === "/daily", "(the daily page's own sign-in still returns to the daily page)");
 
 console.log("name and a brand-new profile");
-const ui = await page("#/ranked", me);
+const ui = await page("/ranked", me);
 ok(await ui.until(() => !ui.$("#ranked-name-form").hidden), "a new account is asked for a display name");
 ui.$("#ranked-name").value = "UiRanked"; ui.submit(ui.$("#ranked-name-form"));
 ok(await ui.until(() => !ui.$("#ranked-hub").hidden && ui.$("#ranked-signin").hidden), "then the hub appears");
@@ -63,7 +63,7 @@ ok(ui.$("#rk-name").textContent === "UiRanked" && ui.$("#rk-rating").textContent
 ok(!!ui.$("#rk-avatar svg.av") && /hsl\(\d+/.test(ui.$("#rk-avatar").innerHTML), "a profile picture is shown from the start (a default avatar, no photo needed)");
 ok(ui.$$("#rk-stats .stat").length === 5 && /Peak rating/.test(ui.$("#rk-stats").textContent) && /Win rate/.test(ui.$("#rk-stats").textContent) && /Current streak/.test(ui.$("#rk-stats").textContent), "stats: peak, games, win rate, record, streak");
 ok(/Play a few matches to see a rating trend/.test(ui.$("#rk-trend").textContent) && /No ranked games yet/.test(ui.$("#rk-recent").textContent), "empty states explain what will appear");
-ok(await ui.until(() => /Today's list is ready/.test(ui.$("#rk-daily-status").textContent)) && ui.$("#rk-daily-play").getAttribute("href") === "#/daily", "the daily challenge card shows today's status and a Play link");
+ok(await ui.until(() => /Today's list is ready/.test(ui.$("#rk-daily-status").textContent)) && ui.$("#rk-daily-play").getAttribute("href") === "/daily", "the daily challenge card shows today's status and a Play link");
 ok(await ui.until(() => /Nobody has finished yet/.test(ui.$("#rk-daily-board").textContent)), "and the daily challenge leaderboard (empty on day one)");
 ok(await ui.until(() => /Nobody has a rating yet/.test(ui.$("#rk-ladder-body").textContent)), "plus the ranked ladder");
 ok(ui.$("#mode-pill a[aria-current=page]").dataset.mode === "ranked", "the pill shows Ranked");
@@ -121,9 +121,9 @@ oppWs.close();
 console.log("daily challenge from the hub");
 ok(ui.$$("#rk-ladder-body a.plink")[0].getAttribute("href") === "#/u/UiRanked" && ui.$$("#rk-ladder-body a.plink")[1].getAttribute("href") === "#/u/Opp", "names on the ladder link to those players' profiles");
 ok(ui.$("#rk-recent a.plink").getAttribute("href") === "#/u/Opp", "so do opponents in recent games");
-ui.w.location.hash = "#/daily";
+ui.w.history.pushState(null, "", "/daily"); ui.w.dispatchEvent(new ui.w.PopStateEvent("popstate"));
 ok(await ui.until(() => !ui.$("#screen-daily").hidden), "the Play link opens the daily challenge");
-ui.w.location.hash = "#/ranked";
+ui.w.history.pushState(null, "", "/ranked"); ui.w.dispatchEvent(new ui.w.PopStateEvent("popstate"));
 ok(await ui.until(() => !ui.$("#screen-ranked").hidden && ui.$("#rk-rating").textContent === "1220"), "and Back to Ranked returns to the hub");
 
 console.log("home page stays original");

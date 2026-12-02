@@ -59,7 +59,7 @@ ok(taken.headers.get("location") === "/?linkerror=taken#/me", "a provider accoun
 const dupProv = await linky.link("mock2", "lk-a3");
 ok(dupProv.headers.get("location") === "/?linkerror=provider#/me", "an account can't link two accounts from the same provider");
 const nobody = await new Browser().req("/api/auth/mock2/start?link=1");
-ok(nobody.status === 302 && /autherror=state#\/ranked/.test(nobody.headers.get("location")), "linking needs you to be signed in");
+ok(nobody.status === 302 && /\/ranked\?autherror=state/.test(nobody.headers.get("location")), "linking needs you to be signed in");
 ok((await linky.json("/api/me/unlink", { method: "POST", headers: { "content-type": "application/json" }, body: '{"provider":"mock2"}' })).httpStatus === 403, "unlinking from another site is refused (origin check)");
 ok((await linky.post("/api/me/unlink", { provider: "nope" })).httpStatus === 404, "unlinking something that isn't linked is a 404");
 ok((await linky.post("/api/me/unlink", { provider: "mock2" })).ok === true, "you can unlink a method");

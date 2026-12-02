@@ -70,7 +70,7 @@ ok(hub.$("#fr-list a.plink").getAttribute("href") === "#/u/Quin2", "friends' nam
 console.log("another player's profile");
 const pp = await page("#/u/Quin2", pat);
 ok(await pp.until(() => /Quin2/.test(pp.$("#pl-body").textContent) && !!pp.$("#pl-body svg.av")), "opens from the link and shows their name and picture");
-ok(pp.$("#pl-body .pl-nav .pl-back")?.getAttribute("href") === "#/ranked" && pp.$("#pl-body .pl-nav .pl-back")?.getAttribute("aria-label") === "Back to Ranked hub" && (pp.$("#pl-body .pl-nav").compareDocumentPosition(pp.$("#pl-body .pl-head")) & 4), "the prominent Ranked hub back button sits above the profile header");
+ok(pp.$("#pl-body .pl-nav .pl-back")?.getAttribute("href") === "/ranked" && pp.$("#pl-body .pl-nav .pl-back")?.getAttribute("aria-label") === "Back to Ranked hub" && (pp.$("#pl-body .pl-nav").compareDocumentPosition(pp.$("#pl-body .pl-head")) & 4), "the prominent Ranked hub back button sits above the profile header");
 ok(/1200/.test(pp.$("#pl-body .rating-big").textContent) && /Provisional rating/.test(pp.$("#pl-body").textContent) && /member since/.test(pp.$("#pl-body").textContent), "with their rating and member-since");
 ok(pp.$("#pl-body .pl-summary .pl-head") && pp.$("#pl-body .pl-summary .pl-record") && pp.$("#pl-body .pl-games") && (pp.$("#pl-body .pl-summary").compareDocumentPosition(pp.$("#pl-body .pl-games")) & 4), "ranked record shares the profile overview and recent games sit below it");
 ok(!!pp.$(".friend-badge") && !!pp.$("[data-act=remove]") && pp.$$("#pl-body .stat").length === 5 && /No ranked games yet/.test(pp.$("#pl-body").textContent), "a friend: badge, Remove button, full stats and recent games");
@@ -102,7 +102,7 @@ await pp.go("#/u/Tom1");
 ok(await pp.until(() => /isn't accepting friend requests/.test(pp.$("#pl-body").textContent) && !pp.$("[data-act=request]")), "a player who turned requests off can't be asked");
 await pp.go("#/u/Nobody%20Here");
 ok(await pp.until(() => /Player not found/.test(pp.$("#pl-body").textContent)), "an unknown username shows a friendly message");
-ok((await page("#/u/Quin2", null)).w.location.hash === "#/u/Quin2" && await (async () => { const g = await page("#/u/Quin2", null); await sleep(600); return g.w.location.hash === "#/ranked"; })(), "signed-out visitors are sent to the Ranked sign-in instead");
+ok((await page("#/u/Quin2", null)).w.location.hash === "#/u/Quin2" && await (async () => { const g = await page("#/u/Quin2", null); await sleep(600); return g.w.location.pathname === "/ranked"; })(), "signed-out visitors are sent to the Ranked sign-in instead");
 
 console.log("your profile screen");
 const me = await page("#/me", pat);
@@ -137,13 +137,13 @@ ok(/Member since [A-Z][a-z]+ \d{4}/.test(me.$("#me-since").parentElement.textCon
 console.log("sign out and delete live here");
 ok(!!me.$("#me-signout") && !!me.$("#me-delete") && me.$("#me-delete").classList.contains("btn-danger"), "the profile screen has Sign out and a Delete my account button");
 me.click(me.$("#me-signout"));
-ok(await me.until(() => me.w.location.hash === "#/ranked" && !me.$("#ranked-signin").hidden), "signing out returns you to the Ranked sign-in");
+ok(await me.until(() => me.w.location.pathname === "/ranked" && !me.$("#ranked-signin").hidden), "signing out returns you to the Ranked sign-in");
 ok((await pat.json("/api/me")).signedIn === false, "and the session is gone");
 const gone = await new Browser().player("pui-gone", "Gone1");
 const dp = await page("#/me", gone);
 await dp.until(() => /Signed in as Gone1/.test(dp.$("#me-sub").textContent));
 dp.click(dp.$("#me-delete"));
-ok(await dp.until(() => dp.w.location.hash === "#/ranked") && (await gone.json("/api/me")).signedIn === false, "deleting your account signs you out and returns to Ranked");
+ok(await dp.until(() => dp.w.location.pathname === "/ranked") && (await gone.json("/api/me")).signedIn === false, "deleting your account signs you out and returns to Ranked");
 ok((await quin.json("/api/players/Gone1")).httpStatus === 404, "and the profile no longer exists");
 ok(errors.length === 0, "no script errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nPROFILE SCREEN CHECKS PASSED"); process.exit(failures ? 1 : 0);
