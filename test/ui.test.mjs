@@ -10,6 +10,7 @@ const html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "
 const css = fs.readFileSync(new URL("../public/style.css", import.meta.url), "utf8");
 const dom = new JSDOM(html, { url: BASE + "/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
 const w = dom.window; w.fetch = (u, o) => fetch(new URL(u, BASE), o);
+const style = w.document.createElement("style"); style.textContent = css; w.document.head.append(style);
 let audioPlays = 0;
 w.Audio = class {
   currentTime = 0;
@@ -46,7 +47,9 @@ ok($("#hints-val").textContent === "3", "hints default to 3");
 const timerRow = $("#range-row");
 const timerHead = timerRow.querySelector(".setting-timer-head");
 const timerRange = timerRow.querySelector(".range-wrap");
-ok(timerHead.contains($("#timer-on")) && timerHead.contains(timerRow.querySelector(".setting-text")) && timerRow.children[1] === timerRange && timerRange.contains($("#timer-sec")) && timerRange.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn", "timer switch stays beside its description while the full-width slider and seconds value sit below");
+const timerStyle = w.getComputedStyle(timerRow);
+const rangeStyle = w.getComputedStyle(timerRange);
+ok(timerHead.contains($("#timer-on")) && timerHead.contains(timerRow.querySelector(".setting-text")) && timerRow.children[1] === timerRange && timerRange.contains($("#timer-sec")) && timerRange.contains($("#timer-val")) && !$("#timer-sec").labels.length && $("#timer-sec").getAttribute("aria-label") === "Time per turn" && timerStyle.alignItems === "stretch" && rangeStyle.width === "100%" && w.getComputedStyle($("#timer-sec")).width === "100%", "timer toggle stays beside its description and slider spans the full setting width below");
 
 const bobPid = "pid-bob-12345678"; let bob = null, bobState = null;
 const bobWs = new WebSocket(`ws://localhost:8787/ws/${code}`, { headers: { Origin: BASE } });
