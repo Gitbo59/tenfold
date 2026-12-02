@@ -498,9 +498,13 @@ input:disabled { opacity: 0.6; }
   border-radius: 999px;
   padding: 7px 12px;
   background: var(--panel);
-  color: var(--chalk) !important;
+  color: var(--bulb) !important;
   font-size: 0.9rem;
   font-weight: 700;
+}
+.faq-jump a:hover {
+  background: rgba(255, 191, 47, 0.14);
+  border-color: var(--bulb);
 }
 .faq-section { scroll-margin-top: 24px; }
 .faq-section details {
@@ -510,7 +514,7 @@ input:disabled { opacity: 0.6; }
 .faq-section details:last-child { border-bottom: 1px solid var(--line); }
 .faq-section summary {
   cursor: pointer;
-  color: var(--chalk);
+  color: var(--bulb);
   font: 700 1.05rem/1.35 var(--display);
   font-stretch: 85%;
 }
