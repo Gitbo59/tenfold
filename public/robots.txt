@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /room/
+Disallow: /account
+Disallow: /api/
+Sitemap: https://tenfold.me.uk/sitemap.xml

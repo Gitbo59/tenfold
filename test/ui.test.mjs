@@ -43,6 +43,7 @@ ok($("#topic-help").textContent.includes("imports its ranked list") && $("#prefe
 ok(await until(() => /daily usage limits/.test($("#budget-note").textContent)), "host sees the daily usage note: " + $("#budget-note").textContent.slice(0, 100));
 ok($$(".seg").length === 2 && $(".seg[data-diff=easy]").getAttribute("aria-checked") === "true", "difficulty defaults to Easy");
 ok($("#hints-val").textContent === "3", "hints default to 3");
+ok($("#timer-on").closest(".setting") === $("#timer-sec").closest(".setting"), "time-per-turn slider is grouped with the time limit setting");
 
 const bobPid = "pid-bob-12345678"; let bob = null, bobState = null;
 const bobWs = new WebSocket(`ws://localhost:8787/ws/${code}`, { headers: { Origin: BASE } });

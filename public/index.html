@@ -3,8 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Tenfold">
   <title>Tenfold: the top-ten guessing game</title>
   <meta name="description" content="Pick any topic, let AI build the top ten, then take turns guessing with friends. Lose a life for every miss.">
+  <link rel="canonical" href="https://tenfold.me.uk/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Tenfold">
+  <meta property="og:title" content="Tenfold: the top-ten guessing game">
+  <meta property="og:description" content="Pick any topic, let AI build the top ten, then take turns guessing with friends. Lose a life for every miss.">
+  <meta property="og:url" content="https://tenfold.me.uk/">
+  <meta property="og:image" content="https://tenfold.me.uk/favicon.svg">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Tenfold: the top-ten guessing game">
+  <meta name="twitter:description" content="Pick any topic, let AI build the top ten, then take turns guessing with friends. Lose a life for every miss.">
+  <meta name="twitter:image" content="https://tenfold.me.uk/favicon.svg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Tenfold",
+    "url": "https://tenfold.me.uk/",
+    "description": "A multiplayer top-ten guessing game. Pick a topic, AI builds the ranked answers, and players take turns guessing.",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "GBP"
+    }
+  }
+  </script>
+
   <meta name="theme-color" content="#0f1a66">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -353,21 +387,20 @@
             </div>
           </div>
 
-          <div class="setting">
-            <div class="setting-text">
-              <label class="setting-name" for="timer-on">Time limit</label>
-              <span class="hint">Run out of time and you lose a life.</span>
+          <div class="setting setting-timer" id="range-row">
+            <div class="setting-timer-head">
+              <div class="setting-text">
+                <label class="setting-name" for="timer-on">Time limit</label>
+                <span class="hint">Run out of time and you lose a life.</span>
+              </div>
+              <input id="timer-on" class="switch" type="checkbox" role="switch">
             </div>
-            <input id="timer-on" class="switch" type="checkbox" role="switch">
-          </div>
-
-          <div class="setting setting-range" id="range-row">
-            <div class="setting-text">
+            <div class="setting-timer-controls">
               <label class="setting-name" for="timer-sec">Time per turn</label>
-            </div>
-            <div class="range-wrap">
-              <input id="timer-sec" type="range" min="5" max="120" step="5" value="20">
-              <output id="timer-val" class="range-val">20 seconds</output>
+              <div class="range-wrap">
+                <input id="timer-sec" type="range" min="5" max="120" step="5" value="20">
+                <output id="timer-val" class="range-val">20 seconds</output>
+              </div>
             </div>
           </div>
 
