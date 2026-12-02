@@ -40,7 +40,7 @@ ok((await anon.json("/api/me")).signedIn === false && (await anon.json("/api/dai
 const dailyPage = await (await anon.req("/daily")).text();
 const rankedPage = await (await anon.req("/ranked")).text();
 ok(dailyPage.includes("<title>Daily Top 10 Challenge: How to Play | Tenfold</title>") && dailyPage.includes('<section id="screen-daily" class="screen daily">') && dailyPage.includes("How to play"), "/daily returns crawlable metadata and the visible interactive daily screen");
-ok(rankedPage.includes("<title>Play Ranked 1v1 Top 10 Quiz Matches | Tenfold</title>") && rankedPage.includes('<section id="screen-ranked" class="screen ranked">') && rankedPage.includes("How ranked works"), "/ranked returns crawlable metadata and the visible interactive ranked screen");
+ok(rankedPage.includes("<title>Play Ranked 1v1 Top 10 Quiz Matches | Tenfold</title>") && rankedPage.includes('<section id="screen-ranked" class="screen ranked">') && !rankedPage.includes("ranked-intro") && rankedPage.includes("<summary>How ranked works</summary>"), "/ranked serves the interactive page without an intro above the player profile");
 const removedListPage = await anon.req("/top-10/most-populous-countries");
 ok(removedListPage.status === 404, "the most-populous-countries page is removed");
 const alice = new Browser();
