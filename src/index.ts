@@ -1,5 +1,6 @@
 import { Arena } from "./arena";
 import { SESSION_COOKIE, cookie, finishRedirect, finishSignIn, linkRedirect, parseCookies, providers, startSignIn } from "./auth";
+import { CLASSICS } from "./classics";
 import { Quota } from "./quota";
 import { Room } from "./room";
 import { normalize } from "./match";
@@ -325,7 +326,7 @@ async function competitive(request: Request, env: Env, url: URL): Promise<Respon
 
   if (path === "/api/topic-suggestions" && request.method === "GET") {
     const [playerTopics, dailyTopics] = await Promise.all([
-      quotaStub(env).topicSuggestions(100),
+      quotaStub(env).topicSuggestions(500),
       arena.topicSuggestions(100),
     ]);
     const seen = new Set<string>();
@@ -336,6 +337,15 @@ async function competitive(request: Request, env: Env, url: URL): Promise<Respon
       return true;
     });
     return json({ topics });
+  }
+
+  if (path === "/api/sample-classic" && request.method === "GET") {
+    const classic = CLASSICS[Math.floor(Math.random() * CLASSICS.length)];
+    return json({
+      id: classic.id,
+      title: classic.title,
+      answers: classic.answers.slice(0, 4).map(({ answer }) => answer),
+    });
   }
 
   // ---- daily challenge

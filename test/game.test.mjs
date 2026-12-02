@@ -20,6 +20,8 @@ const r = await fetch(`${BASE}/api/rooms`, { method: "POST" });
 const { code } = await r.json();
 console.log("room", code);
 ok(/^[A-Z0-9]{5}$/.test(code), "room code is 5 chars");
+const sampleClassic = await (await fetch(`${BASE}/api/sample-classic`)).json();
+ok(typeof sampleClassic.id === "string" && typeof sampleClassic.title === "string" && Array.isArray(sampleClassic.answers) && sampleClassic.answers.length === 4 && sampleClassic.answers.every((answer) => typeof answer === "string"), "homepage sample endpoint returns a stored classic preview");
 ok((await fetch(`${BASE}/api/rooms/${code}`)).status === 200, "status endpoint finds room");
 ok((await fetch(`${BASE}/api/rooms/ZZZZZ`)).status === 404, "status endpoint 404s unknown room");
 const badWs = await new Promise((res) => { const w = new WebSocket(`ws://localhost:8787/ws/ZZZZZ`); w.onerror = () => res("error"); w.onopen = () => res("open"); });

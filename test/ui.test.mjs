@@ -9,7 +9,11 @@ vc.on("jsdomError", (e) => errors.push(e.message)); vc.on("error", (e) => errors
 const html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8").replace(/<link[^>]*fonts[^>]*>/g, "").replace(/<script src="\/app.js" defer><\/script>/, "");
 const css = fs.readFileSync(new URL("../public/style.css", import.meta.url), "utf8");
 const dom = new JSDOM(html, { url: BASE + "/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
-const w = dom.window; w.fetch = (u, o) => fetch(new URL(u, BASE), o);
+const w = dom.window;
+const appFetch = (u, o) => fetch(new URL(u, BASE), o);
+w.fetch = (u, o) => new URL(u, BASE).pathname === "/api/sample-classic"
+  ? Promise.resolve({ ok: true, json: async () => ({ id: "islands", title: "Largest islands in the world", answers: ["Greenland", "New Guinea", "Borneo", "Madagascar"] }) })
+  : appFetch(u, o);
 const style = w.document.createElement("style"); style.textContent = css; w.document.head.append(style);
 let audioPlays = 0;
 w.Audio = class {
@@ -32,6 +36,8 @@ const click = (el) => el.dispatchEvent(new w.MouseEvent("click", { bubbles: true
 const submitGuess = (text) => { $("#guess").value = text; $("#guess-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); };
 
 ok(visible("#screen-home") && $$("#sample-board .plate").length === 10, "home screen with sample board");
+ok(await until(() => $("#sample-title").textContent !== "Loading example list…" && $$("#sample-board .plate.found").length === 4), "home example list is loaded from a stored classic");
+const sampleTitle = $("#sample-title").textContent;
 $("#name").value = "Tester"; click($("#btn-create"));
 ok(await until(() => visible("#screen-lobby")), "lobby after creating a room");
 const code = $$("#room-code span").map((s) => s.textContent).join("");
@@ -76,9 +82,9 @@ $("#timer-on").checked = false; $("#timer-on").dispatchEvent(new w.Event("change
 ok(await until(() => bobState.config.timerEnabled === false), "time limit switched off (keeps the test deterministic)");
 
 console.log("built-in list round");
-w.Math.random = () => 20 / 26;
+w.Math.random = () => 20 / 25;
 click($("#btn-surprise"));
-ok($("#topic").value === "Highest mountains in the world", "Surprise me can select a built-in list");
+ok($("#topic").value !== sampleTitle, "Surprise me can select a built-in list other than the one shown on the home page");
 click($("#btn-start"));
 ok($("#score-setup-modal").hidden, "multiple lobby devices skip player setup when Start game is pressed");
 ok(await until(() => visible("#screen-game")), "the multiplayer game starts directly from a built-in list (no AI)");

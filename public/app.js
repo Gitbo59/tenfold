@@ -85,6 +85,7 @@
     sound.preload = "auto";
   }
   let selectedClassic = null;
+  let sampleClassicId = null;
   let showSource = false; // per game: opening it is announced to the room, so it is never remembered
   let reportCtx = null;
   const animated = new Set();
@@ -157,16 +158,41 @@
   const myName = () => ($("#name").value || localStorage.getItem("tf_name") || "").trim().slice(0, 16);
 
   // ------------------------------------------------------------------ home
-  function buildSample() {
-    const rows = ["India", "China", "United States", "Indonesia"];
+  function buildSample(rows = []) {
     let html = "";
     for (let i = 1; i <= 10; i++) {
       const name = rows[i - 1];
       html += name
-        ? `<li class="plate found" style="--d:${i - 1}"><span class="bulb">${i}</span><span class="plate-body"><span class="ans">${name}</span></span><span class="pts"></span></li>`
+        ? `<li class="plate found" style="--d:${i - 1}"><span class="bulb">${i}</span><span class="plate-body"><span class="ans">${esc(name)}</span></span><span class="pts"></span></li>`
         : `<li class="plate hidden"><span class="bulb">${i}</span><span class="plate-body"></span><span class="pts"></span></li>`;
     }
     $("#sample-board").innerHTML = html;
+  }
+
+  async function loadSample() {
+    try {
+      const response = await fetch("/api/sample-classic", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const sample = await response.json();
+      if (
+        typeof sample.id !== "string" ||
+        typeof sample.title !== "string" ||
+        !Array.isArray(sample.answers) ||
+        sample.answers.length !== 4 ||
+        sample.answers.some((answer) => typeof answer !== "string")
+      ) {
+        throw new Error("Invalid sample list response");
+      }
+      sampleClassicId = sample.id;
+      $("#sample-title").textContent = sample.title;
+      buildSample(sample.answers);
+      if (state?.classics) {
+        surpriseClassics = state.classics.filter((classic) => classic.id !== sampleClassicId);
+      }
+    } catch (error) {
+      $("#sample-title").textContent = "Example list unavailable";
+      console.error("Could not load example list:", error);
+    }
   }
 
   function requireName() {
@@ -427,7 +453,7 @@
 
   function renderLobby(s, me) {
     const isHost = s.hostId === pid;
-    surpriseClassics = s.classics || [];
+    surpriseClassics = (s.classics || []).filter((classic) => classic.id !== sampleClassicId);
     $("#room-code").innerHTML = [...(code || "")].map((c) => `<span>${esc(c)}</span>`).join("");
     $("#player-count").textContent = `${s.players.length} of 8`;
     $("#lobby-players").innerHTML = s.players
@@ -1114,6 +1140,7 @@
 
   // ------------------------------------------------------------------ boot
   buildSample();
+  void loadSample();
   renderChips();
   void loadTopicSuggestions();
   renderCustomAnswerFields();
