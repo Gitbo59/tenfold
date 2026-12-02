@@ -84,7 +84,7 @@
     const authError = url.searchParams.get("autherror");
     if (authError) {
       toast(errorMessages[authError] || "Sign-in didn't work. Please try again.", "error");
-      history.replaceState(null, "", "/#/daily");
+      history.replaceState(null, "", "/daily");
     }
 
     const me = await api("/api/me");

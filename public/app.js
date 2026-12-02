@@ -1041,7 +1041,7 @@
   });
   $("#btn-ranked-back").addEventListener("click", () => {
     leaveRoom(true);
-    location.hash = "#/ranked";
+    navigate("/ranked");
   });
   $("#btn-rematch").addEventListener("click", () => send({ t: "rematch" }));
 
@@ -1090,15 +1090,27 @@
     show("player");
     window.dispatchEvent(new Event("tf:player"));
   }
-  window.Tenfold = { $, $$, esc, show, toast, openDaily, openRanked, openMe, openPlayer, enterRoom: (c) => enterRoom(c), prepareCorrectSound, playCorrectSound, playWrongSound, avatar: avatarSvg, avatarParts: { hues: AV_HUES, icons: AV_ICONS } };
   function route() {
-    if (location.hash.startsWith("#/daily")) openDaily();
-    else if (location.hash.startsWith("#/ranked")) openRanked();
-    else if (location.hash.startsWith("#/me")) openMe();
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    if (location.hash.startsWith("#/me")) openMe();
     else if (location.hash.startsWith("#/u/")) openPlayer();
+    else if (location.hash.startsWith("#/daily")) {
+      history.replaceState(null, "", "/daily");
+      openDaily();
+    } else if (location.hash.startsWith("#/ranked")) {
+      history.replaceState(null, "", "/ranked");
+      openRanked();
+    } else if (path === "/daily") openDaily();
+    else if (path === "/ranked") openRanked();
     else if (!code && ["daily", "ranked", "me", "player"].some((n) => !$(`#screen-${n}`).hidden)) show("home");
   }
+  const navigate = (path) => {
+    history.pushState(null, "", path);
+    route();
+  };
+  window.Tenfold = { $, $$, esc, show, toast, openDaily, openRanked, openMe, openPlayer, navigate, enterRoom: (c) => enterRoom(c), prepareCorrectSound, playCorrectSound, playWrongSound, avatar: avatarSvg, avatarParts: { hues: AV_HUES, icons: AV_ICONS } };
   window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
 
   // ------------------------------------------------------------------ boot
   buildSample();
@@ -1107,18 +1119,25 @@
   renderCustomAnswerFields();
   $("#name").value = localStorage.getItem("tf_name") || "";
   const linked = new URLSearchParams(location.search).get("room");
+  const topic = new URLSearchParams(location.search).get("topic");
   const saved = sessionStorage.getItem("tf_room");
-  if (location.hash.startsWith("#/daily")) {
-    openDaily();
-  } else if (location.hash.startsWith("#/ranked")) {
-    openRanked();
-  } else if (location.hash.startsWith("#/me")) {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (location.hash.startsWith("#/me")) {
     openMe();
   } else if (location.hash.startsWith("#/u/")) {
     openPlayer();
+  } else if (saved && myName() && (path === "/" || linked === saved)) {
+    fetch(`/api/rooms/${saved}`).then((r) => (r.ok ? enterRoom(saved) : (sessionStorage.removeItem("tf_room"), show("home")))).catch(() => show("home"));
+  } else if (path === "/daily" || location.hash.startsWith("#/daily")) {
+    if (location.hash.startsWith("#/daily")) history.replaceState(null, "", "/daily");
+    openDaily();
+  } else if (path === "/ranked" || location.hash.startsWith("#/ranked")) {
+    if (location.hash.startsWith("#/ranked")) history.replaceState(null, "", "/ranked");
+    openRanked();
   } else if (saved && myName()) {
     fetch(`/api/rooms/${saved}`).then((r) => (r.ok ? enterRoom(saved) : (sessionStorage.removeItem("tf_room"), show("home")))).catch(() => show("home"));
   } else {
+    if (topic) $("#topic").value = topic;
     if (linked) $("#code").value = linked.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
     show("home");
     if (linked && !$("#name").value) $("#name").focus();

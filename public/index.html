@@ -54,8 +54,8 @@
   <header class="topbar topbar-game">
     <a class="brand" href="/" id="brand" aria-label="Tenfold home"><span class="brand-bulb">10</span><span class="brand-name">Tenfold</span></a>
     <nav id="mode-pill" class="mode-pill" aria-label="Game mode">
-      <a href="#/" data-mode="fun" aria-current="page">For fun</a>
-      <a href="#/ranked" data-mode="ranked">Ranked</a>
+      <a href="/" data-mode="fun" aria-current="page">For fun</a>
+      <a href="/ranked" data-mode="ranked">Ranked</a>
     </nav>
     <button id="btn-leave" class="btn btn-quiet" type="button" hidden>Leave room</button>
     <div class="topbar-right">
@@ -85,6 +85,7 @@
             </div>
           </div>
         </form>
+        <p class="legal-links"><a href="/top-10/most-populous-countries">Guess the most populous countries</a> · <a href="/daily">How to play the daily challenge</a> · <a href="/ranked">Play ranked 1v1</a></p>
       </div>
 
       <div class="home-board" aria-hidden="true">
@@ -96,12 +97,21 @@
 
     <!-- Daily challenge (competitive, solo) -->
     <section id="screen-daily" class="screen daily" hidden>
-      <a class="btn pl-back" href="#/ranked" id="daily-back" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a>
+      <a class="btn pl-back" href="/ranked" id="daily-back" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a>
       <div class="daily-head">
         <h1 class="display daily-title">Daily challenge</h1>
         <p class="lede">One list a day, the same for everyone. Solo, ranked and scored on speed.</p>
         <p class="lede">A new list is generated at 00:00 UTC every day.</p>
       </div>
+      <section class="panel daily-intro">
+        <h2 class="h2">How to play</h2>
+        <ul class="rules-list">
+          <li>Everyone gets the same top ten list each day.</li>
+          <li>Find the answers with three lives and 30 seconds for each guess.</li>
+          <li>Correct answers score more when they rank higher; quick guesses and streaks can earn bonuses.</li>
+          <li>You get one attempt each day. Compare your score on the daily leaderboard.</li>
+        </ul>
+      </section>
 
       <div id="daily-signin" class="panel" hidden>
         <h2 class="h2">Sign in to play</h2>
@@ -174,8 +184,17 @@
 
     <!-- Ranked hub (needs a sign-in) -->
     <section id="screen-ranked" class="screen ranked" hidden>
+      <section class="panel ranked-intro">
+        <h1 class="display daily-title">Ranked top ten quiz matches</h1>
+        <p class="lede">Challenge another player in a free 1v1 match. Guess answers on the same board, score more to win, and climb the rating ladder.</p>
+        <h2 class="h2">How ranked works</h2>
+        <ul class="rules-list">
+          <li>Everyone starts at 1200 rating. Ratings change after each completed match.</li>
+          <li>Matches use three lives, 20 seconds per answer and no hints.</li>
+          <li>New players' ratings move faster during their first 20 games.</li>
+        </ul>
+      </section>
       <div id="ranked-signin" class="panel signin-panel" hidden>
-        <h1 class="display daily-title">Ranked</h1>
         <p class="lede">Climb the rating ladder in 1v1 matches, and compete on the daily challenge leaderboard. Sign in to play.</p>
         <p class="hint">We use your Google, GitHub or Discord account only to show you're one person. We never see your email address or password, and we store only a scrambled ID plus the display name you choose.</p>
         <div id="ranked-providers" class="providers"></div>
@@ -260,7 +279,7 @@
           <section class="panel daily-card" aria-label="Daily challenge">
             <h2 class="h2">Daily challenge</h2>
             <p id="rk-daily-status" class="hint"></p>
-            <a id="rk-daily-play" class="btn btn-primary" href="#/daily">Play today's challenge</a>
+            <a id="rk-daily-play" class="btn btn-primary" href="/daily">Play today's challenge</a>
             <div class="tabs" role="tablist" aria-label="Daily leaderboard">
               <button class="htab" type="button" role="tab" data-daily-tab="today" aria-selected="true">Today</button>
               <button class="htab" type="button" role="tab" data-daily-tab="month" aria-selected="false">This month</button>
@@ -280,7 +299,7 @@
 
     <!-- Your profile (settings) -->
     <section id="screen-me" class="screen me" hidden>
-      <a class="btn pl-back me-back" href="#/ranked" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a>
+      <a class="btn pl-back me-back" href="/ranked" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a>
       <div class="daily-head">
         <h1 id="me-title" class="display daily-title"></h1>
         <p id="me-sub" class="lede"></p>
@@ -396,9 +415,8 @@
               <input id="timer-on" class="switch" type="checkbox" role="switch">
             </div>
             <div class="setting-timer-controls">
-              <label class="setting-name" for="timer-sec">Time per turn</label>
               <div class="range-wrap">
-                <input id="timer-sec" type="range" min="5" max="120" step="5" value="20">
+                <input id="timer-sec" type="range" min="5" max="120" step="5" value="20" aria-label="Time per turn">
                 <output id="timer-val" class="range-val">20 seconds</output>
               </div>
             </div>

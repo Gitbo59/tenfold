@@ -2,6 +2,7 @@ import type { Arena } from "./arena";
 import type { Quota } from "./quota";
 
 export interface Env {
+  ASSETS: Fetcher;
   ROOM: DurableObjectNamespace;
   /** One global instance: AI request telemetry, room-creation limits, list cache and reports. */
   QUOTA: DurableObjectNamespace<Quota>;

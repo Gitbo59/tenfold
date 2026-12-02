@@ -2,7 +2,7 @@
   "use strict";
   const T = window.Tenfold;
   if (!T) return;
-  const { $, $$, esc, toast } = T;
+  const { $, $$, esc, toast, navigate } = T;
 
   async function api(path, body) {
     const opts = body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
@@ -17,7 +17,7 @@
 
   const plink = (name) => `<a class="plink" href="#/u/${encodeURIComponent(name)}">${esc(name)}</a>`;
   const monthName = (ym) => { const d = new Date(`${ym}-01T00:00:00Z`); return isNaN(d) ? ym : d.toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
-  const playerNav = () => '<nav class="pl-nav" aria-label="Profile navigation"><a class="btn pl-back" href="#/ranked" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a></nav>';
+  const playerNav = () => '<nav class="pl-nav" aria-label="Profile navigation"><a class="btn pl-back" href="/ranked" aria-label="Back to Ranked hub"><span class="pl-back-icon" aria-hidden="true">←</span><span>Ranked hub</span></a></nav>';
 
   // ==================================================================== your profile (settings)
   let savedAvatar = "0:0";
@@ -32,7 +32,7 @@
 
   async function loadMe() {
     const who = await api("/api/me");
-    if (!who.signedIn) { location.hash = "#/ranked"; return; }
+    if (!who.signedIn) { navigate("/ranked"); return; }
 
     const q = new URL(location.href).searchParams;
     const [pr, pv] = await Promise.all([api("/api/me/profile"), api("/api/auth/providers")]);
@@ -131,7 +131,7 @@
   $("#me-signout").addEventListener("click", async () => {
     await api("/api/ranked/leave", {});
     await api("/api/auth/logout", {});
-    location.hash = "#/ranked";
+    navigate("/ranked");
   });
   $("#me-delete").addEventListener("click", async () => {
     if (!confirm("Delete your account? This erases your username, rating, match history, daily results and friends, and can't be undone.")) return;
@@ -139,7 +139,7 @@
     const r = await api("/api/me/delete", {});
     if (r.error) return toast(r.error, "error");
     toast("Your account has been deleted.");
-    location.hash = "#/ranked";
+    navigate("/ranked");
   });
 
   // ==================================================================== someone else's profile
@@ -178,7 +178,7 @@
 
   async function loadPlayer() {
     const who = await api("/api/me");
-    if (!who.signedIn) { location.hash = "#/ranked"; return; }
+    if (!who.signedIn) { navigate("/ranked"); return; }
     try { viewing = decodeURIComponent(location.hash.slice(4)); } catch { viewing = ""; }
     const body = $("#pl-body");
     body.innerHTML = '<p class="hint">Loading…</p>';

@@ -21,7 +21,7 @@ async function signIn(sub) {
 
 async function page(hash, cookie) {
   const vc = new VirtualConsole(); vc.on("jsdomError", (e) => errors.push(e.message)); vc.on("error", (e) => errors.push(String(e)));
-  const dom = new JSDOM(html, { url: BASE + "/" + hash, runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
+  const dom = new JSDOM(html, { url: BASE + (hash.startsWith("/") ? hash : "/" + hash), runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
   const w = dom.window; const reqs = [];
   let audioPlays = 0;
   w.Audio = class {
@@ -57,19 +57,19 @@ console.log("home page and the For fun / Ranked switch");
   ok(!p.$("#screen-home").hidden && p.$$(".mode-card").length === 0 && !p.$("#btn-daily"), "the home page is the original room-based game: no ranked or daily cards on it");
   ok(p.$("#home-form") && p.$("#btn-create") && p.$("#sample-board") && p.$$("#sample-board .plate").length === 10, "with Create/Join room and the example board next to it");
   ok(!p.$("#mode-pill").hidden && p.$("#mode-pill a[aria-current=page]").dataset.mode === "fun" && p.$$("#mode-pill a").map((a) => a.textContent).join("|") === "For fun|Ranked", "a pill at the top reads For fun | Ranked, with For fun selected");
-  ok(p.$("#mode-pill a[data-mode=ranked]").getAttribute("href") === "#/ranked", "Ranked links to the ranked page");
-  p.w.location.hash = "#/ranked";
+  ok(p.$("#mode-pill a[data-mode=ranked]").getAttribute("href") === "/ranked", "Ranked links to the ranked page");
+  p.w.history.pushState(null, "", "/ranked"); p.w.dispatchEvent(new p.w.PopStateEvent("popstate"));
   ok(await p.until(() => !p.$("#screen-ranked").hidden && p.$("#screen-home").hidden && p.$("#mode-pill a[aria-current=page]").dataset.mode === "ranked"), "switching to Ranked opens the ranked page and highlights Ranked");
-  p.w.location.hash = "#/";
+  p.w.history.pushState(null, "", "/"); p.w.dispatchEvent(new p.w.PopStateEvent("popstate"));
   ok(await p.until(() => !p.$("#screen-home").hidden && p.$("#mode-pill a[aria-current=page]").dataset.mode === "fun"), "switching back to For fun returns to the home page");
-  p.w.location.hash = "#/daily";
+  p.w.history.pushState(null, "", "/daily"); p.w.dispatchEvent(new p.w.PopStateEvent("popstate"));
   ok(await p.until(() => !p.$("#screen-daily").hidden && p.$("#mode-pill a[aria-current=page]").dataset.mode === "ranked"), "the daily challenge belongs to the Ranked side");
-  ok(p.$("#daily-back").getAttribute("href") === "#/ranked", "and its back link goes to Ranked");
+  ok(p.$("#daily-back").getAttribute("href") === "/ranked", "and its back link goes to Ranked");
 }
 
 console.log("signed out");
 {
-  const p = await page("#/daily", null);
+  const p = await page("/daily", null);
   ok(await p.until(() => !p.$("#daily-signin").hidden), "visitors see the sign-in panel");
   const b = p.$$("#provider-buttons a");
   ok(b.length === 2 && b[0].getAttribute("href") === "/api/auth/mock/start" && /Continue with Test provider/.test(b[0].textContent), "one button per configured provider (the test setup has two)");
@@ -80,14 +80,14 @@ console.log("signed out");
 
 console.log("name, start and play");
 const cookie = await signIn("ui-sub");
-const p = await page("#/daily", cookie);
+const p = await page("/daily", cookie);
 ok(await p.until(() => !p.$("#daily-name-form").hidden), "a new account is asked for a display name first");
 p.$("#daily-name").value = "<b>"; p.submit(p.$("#daily-name-form"));
 ok(await p.until(() => p.reqs.some((r) => r.url.includes("/me/name"))) && !p.$("#daily-name-form").hidden, "a bad name is refused and the form stays");
 p.$("#daily-name").value = "UI Tester"; p.submit(p.$("#daily-name-form"));
 ok(await p.until(() => !p.$("#daily-ready").hidden), "a good name moves on to the start screen");
 ok(p.$("#acct-name").textContent === "UI Tester" && !p.$("#daily-account").hidden, "account bar shows who you are");
-ok(/one attempt/.test(p.$(".rules-list").textContent) && /fair-play checks/.test(p.$(".rules-list").textContent), "the rules, including the fair-play notice, are shown before you start");
+ok(/one attempt/.test(p.$("#daily-ready .rules-list").textContent) && /fair-play checks/.test(p.$("#daily-ready .rules-list").textContent), "the rules, including the fair-play notice, are shown before you start");
 p.click(p.$("#daily-start"));
 ok(await p.until(() => !p.$("#daily-play").hidden && !p.$("#daily-guess-form").hidden), "starting shows the board and answer box", 9000);
 ok(p.$("#daily-topic").textContent === "NATO alphabet, first ten" && p.$$("#daily-list .plate.hidden").length === 10, "topic revealed, ten hidden plates");

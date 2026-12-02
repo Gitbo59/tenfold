@@ -175,10 +175,17 @@ export async function finishSignIn(
   const url = new URL(request.url);
   const saved = await verify<{ s: string; v: string; p: string; t: number; n?: string; l?: number }>(env, parseCookies(request)[OAUTH_COOKIE]);
   const next = saved?.n === "ranked" ? "ranked" : saved?.n === "me" ? "me" : "daily";
-  const back = (code: string) => ({
-    ok: false as const,
-    response: redirect(`/?autherror=${code}#/${next}`, [cookie(url, OAUTH_COOKIE, "", 0)]),
-  });
+  const back = (code: string) => {
+    const destination = next === "ranked"
+      ? `/ranked?autherror=${code}`
+      : next === "daily"
+        ? `/daily?autherror=${code}`
+        : `/?autherror=${code}#/me`;
+    return {
+      ok: false as const,
+      response: redirect(destination, [cookie(url, OAUTH_COOKIE, "", 0)]),
+    };
+  };
 
   if (url.searchParams.get("error")) return back("denied");
   if (!saved || saved.p !== p.id || saved.s !== url.searchParams.get("state") || Date.now() - saved.t > 10 * 60_000) return back("state");
@@ -212,7 +219,7 @@ export async function finishSignIn(
 }
 
 export const finishRedirect = (url: URL, sessionToken: string, next = "daily"): Response =>
-  redirect(`/#/${next === "ranked" ? "ranked" : "daily"}`, [cookie(url, SESSION_COOKIE, sessionToken, 30 * 24 * 60 * 60), cookie(url, OAUTH_COOKIE, "", 0)]);
+  redirect(`/${next === "ranked" ? "ranked" : "daily"}`, [cookie(url, SESSION_COOKIE, sessionToken, 30 * 24 * 60 * 60), cookie(url, OAUTH_COOKIE, "", 0)]);
 
 /** After linking an account: back to the profile page with the outcome in the query string. */
 export const linkRedirect = (url: URL, query: string): Response => redirect(`/?${query}#/me`, [cookie(url, OAUTH_COOKIE, "", 0)]);
