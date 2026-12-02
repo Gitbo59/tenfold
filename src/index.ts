@@ -128,7 +128,7 @@ async function seoAppPage(request: Request, env: Env, page: keyof typeof appPage
 }
 
 function topTenPage(slug: string, method: string): Response {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120) {
+  if (slug === "most-populous-countries" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120) {
     return new Response("Not found", { status: 404 });
   }
 

@@ -270,8 +270,8 @@ input:disabled { opacity: 0.6; }
 .switch:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .setting-timer { display: grid; gap: 12px; }
-.setting-timer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.setting-timer-controls { display: grid; gap: 4px; }
+.setting-timer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.setting-timer-controls { justify-self: end; width: min(100%, 170px); }
 .setting-timer[data-off="true"] .setting-timer-controls { opacity: 0.4; }
 .range-wrap { display: grid; gap: 4px; justify-items: end; width: 100%; }
 .range-wrap input { width: 100%; accent-color: var(--bulb); }
