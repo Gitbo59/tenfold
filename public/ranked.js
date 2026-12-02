@@ -51,7 +51,7 @@
     const authError = new URL(location.href).searchParams.get("autherror");
     if (authError) {
       toast(errorMessages[authError] || "Sign-in didn't work. Please try again.", "error");
-      history.replaceState(null, "", "/#/ranked");
+      history.replaceState(null, "", "/ranked");
     }
     const who = await api("/api/me");
     if (!who.signedIn) {

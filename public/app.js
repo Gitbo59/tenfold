@@ -85,6 +85,7 @@
     sound.preload = "auto";
   }
   let selectedClassic = null;
+  let sampleClassicId = null;
   let showSource = false; // per game: opening it is announced to the room, so it is never remembered
   let reportCtx = null;
   const animated = new Set();
@@ -157,16 +158,41 @@
   const myName = () => ($("#name").value || localStorage.getItem("tf_name") || "").trim().slice(0, 16);
 
   // ------------------------------------------------------------------ home
-  function buildSample() {
-    const rows = ["India", "China", "United States", "Indonesia"];
+  function buildSample(rows = []) {
     let html = "";
     for (let i = 1; i <= 10; i++) {
       const name = rows[i - 1];
       html += name
-        ? `<li class="plate found" style="--d:${i - 1}"><span class="bulb">${i}</span><span class="plate-body"><span class="ans">${name}</span></span><span class="pts"></span></li>`
+        ? `<li class="plate found" style="--d:${i - 1}"><span class="bulb">${i}</span><span class="plate-body"><span class="ans">${esc(name)}</span></span><span class="pts"></span></li>`
         : `<li class="plate hidden"><span class="bulb">${i}</span><span class="plate-body"></span><span class="pts"></span></li>`;
     }
     $("#sample-board").innerHTML = html;
+  }
+
+  async function loadSample() {
+    try {
+      const response = await fetch("/api/sample-classic", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const sample = await response.json();
+      if (
+        typeof sample.id !== "string" ||
+        typeof sample.title !== "string" ||
+        !Array.isArray(sample.answers) ||
+        sample.answers.length !== 4 ||
+        sample.answers.some((answer) => typeof answer !== "string")
+      ) {
+        throw new Error("Invalid sample list response");
+      }
+      sampleClassicId = sample.id;
+      $("#sample-title").textContent = sample.title;
+      buildSample(sample.answers);
+      if (state?.classics) {
+        surpriseClassics = state.classics.filter((classic) => classic.id !== sampleClassicId);
+      }
+    } catch (error) {
+      $("#sample-title").textContent = "Example list unavailable";
+      console.error("Could not load example list:", error);
+    }
   }
 
   function requireName() {
@@ -427,7 +453,7 @@
 
   function renderLobby(s, me) {
     const isHost = s.hostId === pid;
-    surpriseClassics = s.classics || [];
+    surpriseClassics = (s.classics || []).filter((classic) => classic.id !== sampleClassicId);
     $("#room-code").innerHTML = [...(code || "")].map((c) => `<span>${esc(c)}</span>`).join("");
     $("#player-count").textContent = `${s.players.length} of 8`;
     $("#lobby-players").innerHTML = s.players
@@ -1041,7 +1067,7 @@
   });
   $("#btn-ranked-back").addEventListener("click", () => {
     leaveRoom(true);
-    location.hash = "#/ranked";
+    navigate("/ranked");
   });
   $("#btn-rematch").addEventListener("click", () => send({ t: "rematch" }));
 
@@ -1090,35 +1116,55 @@
     show("player");
     window.dispatchEvent(new Event("tf:player"));
   }
-  window.Tenfold = { $, $$, esc, show, toast, openDaily, openRanked, openMe, openPlayer, enterRoom: (c) => enterRoom(c), prepareCorrectSound, playCorrectSound, playWrongSound, avatar: avatarSvg, avatarParts: { hues: AV_HUES, icons: AV_ICONS } };
   function route() {
-    if (location.hash.startsWith("#/daily")) openDaily();
-    else if (location.hash.startsWith("#/ranked")) openRanked();
-    else if (location.hash.startsWith("#/me")) openMe();
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    if (location.hash.startsWith("#/me")) openMe();
     else if (location.hash.startsWith("#/u/")) openPlayer();
+    else if (location.hash.startsWith("#/daily")) {
+      history.replaceState(null, "", "/daily");
+      openDaily();
+    } else if (location.hash.startsWith("#/ranked")) {
+      history.replaceState(null, "", "/ranked");
+      openRanked();
+    } else if (path === "/daily") openDaily();
+    else if (path === "/ranked") openRanked();
     else if (!code && ["daily", "ranked", "me", "player"].some((n) => !$(`#screen-${n}`).hidden)) show("home");
   }
+  const navigate = (path) => {
+    history.pushState(null, "", path);
+    route();
+  };
+  window.Tenfold = { $, $$, esc, show, toast, openDaily, openRanked, openMe, openPlayer, navigate, enterRoom: (c) => enterRoom(c), prepareCorrectSound, playCorrectSound, playWrongSound, avatar: avatarSvg, avatarParts: { hues: AV_HUES, icons: AV_ICONS } };
   window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
 
   // ------------------------------------------------------------------ boot
   buildSample();
+  void loadSample();
   renderChips();
   void loadTopicSuggestions();
   renderCustomAnswerFields();
   $("#name").value = localStorage.getItem("tf_name") || "";
   const linked = new URLSearchParams(location.search).get("room");
+  const topic = new URLSearchParams(location.search).get("topic");
   const saved = sessionStorage.getItem("tf_room");
-  if (location.hash.startsWith("#/daily")) {
-    openDaily();
-  } else if (location.hash.startsWith("#/ranked")) {
-    openRanked();
-  } else if (location.hash.startsWith("#/me")) {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (location.hash.startsWith("#/me")) {
     openMe();
   } else if (location.hash.startsWith("#/u/")) {
     openPlayer();
+  } else if (saved && myName() && (path === "/" || linked === saved)) {
+    fetch(`/api/rooms/${saved}`).then((r) => (r.ok ? enterRoom(saved) : (sessionStorage.removeItem("tf_room"), show("home")))).catch(() => show("home"));
+  } else if (path === "/daily" || location.hash.startsWith("#/daily")) {
+    if (location.hash.startsWith("#/daily")) history.replaceState(null, "", "/daily");
+    openDaily();
+  } else if (path === "/ranked" || location.hash.startsWith("#/ranked")) {
+    if (location.hash.startsWith("#/ranked")) history.replaceState(null, "", "/ranked");
+    openRanked();
   } else if (saved && myName()) {
     fetch(`/api/rooms/${saved}`).then((r) => (r.ok ? enterRoom(saved) : (sessionStorage.removeItem("tf_room"), show("home")))).catch(() => show("home"));
   } else {
+    if (topic) $("#topic").value = topic;
     if (linked) $("#code").value = linked.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
     show("home");
     if (linked && !$("#name").value) $("#name").focus();

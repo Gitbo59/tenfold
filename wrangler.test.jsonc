@@ -5,7 +5,12 @@
   "compatibility_date": "2025-09-01",
 
   // Static front-end (public/) is served by the same Worker.
-  "assets": { "directory": "./public" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/daily", "/daily/*", "/ranked", "/ranked/*"]
+  },
 
   "durable_objects": {
     "bindings": [
