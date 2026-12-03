@@ -851,7 +851,7 @@
     const b = e.target.closest(".chip");
     if (!b) return;
     selectedClassic = null;
-    selectedSuggestionDifficulty = suggestionDifficulty;
+    selectedSuggestionDifficulty = null;
     $("#topic").value = b.textContent;
     $("#topic").focus();
   });
