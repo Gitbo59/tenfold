@@ -29,7 +29,9 @@ console.log("Workers AI path");
   const h = harness([{ response: list(10) }]);
   await generateTopTen(h.env, "annual sales", "easy", h.hooks, true);
   const year = new Date().getUTCFullYear();
-  ok(new RegExp(String(year)).test(h.calls[0].body.messages[0].content) && new RegExp(String(year)).test(h.calls[0].body.messages[1].content), "latest-year preference asks for the current year and latest complete data");
+  const system = h.calls[0].body.messages[0].content;
+  const user = h.calls[0].body.messages[1].content;
+  ok(system.includes(`first look for a complete, reliable list for ${year}`) && system.includes(`only if no reliable ${year} list exists`) && user.includes(`Only use the most recent earlier year if no reliable ${year} list exists`), "latest-year preference requires current-year data first and permits fallback only when unavailable");
   ok(cacheKey("annual sales", "easy", true) !== cacheKey("annual sales", "easy"), "year-preferred lists use a separate cache key");
 }
 { const h = harness([{ response: "```json\n" + JSON.stringify(list(10)) + "\n```" }]); const r = await generateTopTen(h.env, "t", "easy", h.hooks); ok(r.answers.length === 10, "string response with markdown fences parsed"); }
