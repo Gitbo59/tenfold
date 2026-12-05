@@ -337,10 +337,11 @@
 
   async function refreshPlayers() {
     if ($("#screen-ranked").hidden) return stopPlayersRefresh();
-    const s = await api("/api/ranked/players");
+    const s = await api("/api/ranked/status");
     if ($("#screen-ranked").hidden) return stopPlayersRefresh();
-    $("#rk-players-now").textContent = Number.isSafeInteger(s.count) && s.count >= 0
-      ? `Playing now ${s.count}`
+    if (s.httpStatus === 401) return refresh();
+    $("#rk-players-now").textContent = Number.isSafeInteger(s.playingNow) && s.playingNow >= 0
+      ? `Playing now ${s.playingNow}`
       : "Playing now unavailable";
     playersRefreshTimer = setTimeout(() => {
       playersRefreshTimer = null;

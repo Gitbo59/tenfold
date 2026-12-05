@@ -785,16 +785,15 @@ export class Arena extends DurableObject<Env> {
     return { status: "idle" as const };
   }
 
-  async rankedPlayers(): Promise<{ ok: true; count: number }> {
-    const now = Date.now();
-    this.expireActive();
-    this.expireQueue(now);
-    const activeMatches = Number(this.q("SELECT COUNT(*) AS count FROM matches WHERE status = 'active'")[0]?.count ?? 0);
-    return { ok: true, count: this.queue.size + activeMatches * 2 };
-  }
-
   private expireQueue(now: number): void {
     for (const e of [...this.queue.values()]) if (now - e.lastPoll > 15_000 || now - e.since > 5 * 60_000) this.queue.delete(e.id);
+  }
+
+  private rankedPlayerCount(): number {
+    this.expireActive();
+    this.expireQueue(Date.now());
+    const activeMatches = Number(this.q("SELECT COUNT(*) AS count FROM matches WHERE status = 'active'")[0]?.count ?? 0);
+    return this.queue.size + activeMatches * 2;
   }
 
   async queueJoin(token: string | null): Promise<any> {
@@ -818,7 +817,7 @@ export class Arena extends DurableObject<Env> {
     const e = this.queue.get(acc.id);
     if (e) e.lastPoll = Date.now();
     await this.tryPair();
-    return { ok: true, ...this.statusFor(acc.id) };
+    return { ok: true, ...this.statusFor(acc.id), playingNow: this.rankedPlayerCount() };
   }
 
   async queueLeave(token: string | null): Promise<any> {

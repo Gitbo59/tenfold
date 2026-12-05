@@ -48,7 +48,6 @@ interface ArenaApi {
   queueJoin(token: string | null): Promise<any>;
   queueStatus(token: string | null): Promise<any>;
   queueLeave(token: string | null): Promise<any>;
-  rankedPlayers(): Promise<any>;
   rankedMe(token: string | null): Promise<any>;
   rankedLadder(token: string | null, limit?: number): Promise<any>;
   rankedInvite(token: string | null, action: string, value: string, mode?: string): Promise<any>;
@@ -378,7 +377,6 @@ async function competitive(request: Request, env: Env, url: URL): Promise<Respon
   if (path === "/api/ranked/history" && request.method === "GET") return reply(await arena.rankedHistory(token, 12));
   if (path === "/api/ranked/me" && request.method === "GET") return reply(await arena.rankedMe(token));
   if (path === "/api/ranked/status" && request.method === "GET") return reply(await arena.queueStatus(token));
-  if (path === "/api/ranked/players" && request.method === "GET") return reply(await arena.rankedPlayers());
   if ((path === "/api/ranked/queue" || path === "/api/ranked/leave") && request.method === "POST") {
     if (!sameOrigin(request, url)) return json({ error: "Bad origin" }, 403);
     return reply(path.endsWith("queue") ? await arena.queueJoin(token) : await arena.queueLeave(token));
