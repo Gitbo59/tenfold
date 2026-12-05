@@ -59,6 +59,7 @@ const ui = await page("/ranked", me);
 ok(await ui.until(() => !ui.$("#ranked-name-form").hidden), "a new account is asked for a display name");
 ui.$("#ranked-name").value = "UiRanked"; ui.submit(ui.$("#ranked-name-form"));
 ok(await ui.until(() => !ui.$("#ranked-hub").hidden && ui.$("#ranked-signin").hidden), "then the hub appears");
+ok(await ui.until(() => ui.$("#rk-players-now").textContent === "Playing now 0"), "the Ranked match card shows the live player count");
 ok(ui.$("#rk-name").textContent === "UiRanked" && ui.$("#rk-rating").textContent === "1200" && /Provisional rating/.test(ui.$("#rk-sub").textContent), "profile: name, 1200 rating, provisional");
 ok(!!ui.$("#rk-avatar svg.av") && /hsl\(\d+/.test(ui.$("#rk-avatar").innerHTML), "a profile picture is shown from the start (a default avatar, no photo needed)");
 ok(ui.$$("#rk-stats .stat").length === 5 && /Peak rating/.test(ui.$("#rk-stats").textContent) && /Win rate/.test(ui.$("#rk-stats").textContent) && /Current streak/.test(ui.$("#rk-stats").textContent), "stats: peak, games, win rate, record, streak");
@@ -76,7 +77,7 @@ ok(!!ui.$("#fr-add-form") && /No friends yet/.test(ui.$("#fr-list").textContent)
 
 console.log("the queue");
 ui.click(ui.$("#rk-find"));
-ok(await ui.until(() => !ui.$("#rk-wait").hidden && ui.$("#rk-idle").hidden && /Looking for an opponent/.test(ui.$("#rk-wait-text").textContent)), "Find a match puts you in the queue");
+ok(await ui.until(() => !ui.$("#rk-wait").hidden && ui.$("#rk-idle").hidden && /Looking for an opponent/.test(ui.$("#rk-wait-text").textContent) && !ui.$("#rk-players-now").hidden), "Find a match puts you in the queue and keeps the live count visible");
 ui.click(ui.$("#rk-cancel"));
 ok(await ui.until(() => ui.$("#rk-wait").hidden && !ui.$("#rk-idle").hidden), "Cancel takes you back out");
 

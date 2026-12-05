@@ -10,6 +10,7 @@
   let enteringMatch = false;
   let dailyTab = "today";
   let friendsRefreshTimer = null;
+  let playersRefreshTimer = null;
 
   async function api(path, body) {
     const opts = body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
@@ -47,6 +48,7 @@
   async function refresh() {
     stopPolling();
     clearTimeout(friendsRefreshTimer);
+    stopPlayersRefresh();
     enteringMatch = false;
     const authError = new URL(location.href).searchParams.get("autherror");
     if (authError) {
@@ -80,6 +82,7 @@
     if (me.httpStatus === 401) return refresh();
     if (me.error) return toast(me.error, "error");
     panels(["ranked-hub"]);
+    void refreshPlayers();
     renderProfile(me, hist);
     renderRecent(hist);
     renderDaily(daily);
@@ -327,6 +330,24 @@
     pollTimer = null;
   }
 
+  function stopPlayersRefresh() {
+    clearTimeout(playersRefreshTimer);
+    playersRefreshTimer = null;
+  }
+
+  async function refreshPlayers() {
+    if ($("#screen-ranked").hidden) return stopPlayersRefresh();
+    const s = await api("/api/ranked/players");
+    if ($("#screen-ranked").hidden) return stopPlayersRefresh();
+    $("#rk-players-now").textContent = Number.isSafeInteger(s.count) && s.count >= 0
+      ? `Playing now ${s.count}`
+      : "Playing now unavailable";
+    playersRefreshTimer = setTimeout(() => {
+      playersRefreshTimer = null;
+      void refreshPlayers();
+    }, 10_000);
+  }
+
   function schedulePoll() {
     if (pollTimer || $("#screen-ranked").hidden) return;
     pollTimer = setTimeout(() => {
@@ -354,6 +375,7 @@
     if (enteringMatch) return;
     enteringMatch = true;
     stopPolling();
+    stopPlayersRefresh();
     const name = $("#rk-name").textContent;
     if (name) localStorage.setItem("tf_name", name);
     toast(`Opponent found: ${s.opponent.name} (${s.opponent.rating})`);
