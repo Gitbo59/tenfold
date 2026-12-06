@@ -44,6 +44,7 @@ button, input { font: inherit; color: inherit; }
 .h3 { font: 700 1rem/1.2 var(--display); font-stretch: 85%; margin-bottom: 8px; color: var(--muted); }
 .count { font-weight: 500; color: var(--muted); font-size: 1rem; }
 .hint { color: var(--muted); font-size: 0.9rem; }
+#rk-players-now { text-align: right; }
 .lede { font-size: 1.15rem; color: #dfe3ff; max-width: 34em; }
 
 /* ---------- top bar ---------- */
